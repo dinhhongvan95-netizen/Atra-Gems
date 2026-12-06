@@ -59,7 +59,7 @@
 
   const CFG = window.ATRA_CONFIG || {};
   async function sbGet(path) {
-    const r = await fetch(CFG.supabaseUrl + '/rest/v1/' + path, { headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + CFG.supabaseAnonKey } });
+    const r = await fetch(CFG.supabaseUrl + '/rest/v1/' + path, { headers: CFG.supabaseAnonKey.startsWith('eyJ') ? { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + CFG.supabaseAnonKey } : { apikey: CFG.supabaseAnonKey } });
     if (!r.ok) throw new Error(path + ' ' + r.status);
     return r.json();
   }
@@ -91,7 +91,7 @@
       try {
         const [pr, cr] = await Promise.all([sbGet('products?select=*&is_visible=eq.true&order=sort_order,created_at'), sbGet('cords?select=*&is_visible=eq.true&order=sort_order')]);
         DATA.products = pr.map(fromRow);
-        if (cr.length) DATA.cords = cr.map((c) => ({ id: c.id, name: c.name, style: c.style, image: c.image_url || (c.style === 'cable' ? 'assets/cords/cable-reference.png' : null) }));
+        if (cr.length) DATA.cords = cr.map((c) => ({ id: c.id, name: c.name, style: c.style, image: /^https?:/.test(c.image_url || '') ? c.image_url : (c.style === 'cable' ? 'cable-reference.png' : null) }));
       } catch (e) { console.warn('Không đọc được Supabase, dùng dữ liệu mẫu', e); }
     }
     DATA.products.forEach((p) => { normalize(p); P[p.id] = p; });
@@ -302,8 +302,8 @@
       const arc = (mm) => ((mm / R) * 180) / Math.PI;
       let g = '<defs>' + metal(id, '#D9A520', true) + '</defs>';
       [-1, 1].forEach((d) => {
-        g += '<g transform="rotate(' + (d * arc(3.4)).toFixed(3) + ') translate(0 ' + -R + ')"><rect x="-2.1" y="-1.9" width="4.2" height="3.8" rx="1.5" fill="url(#' + id + ')" stroke="#8A6410" stroke-width=".15"/><ellipse rx="1.1" ry=".8" fill="#3B2A06" opacity=".75"/></g>' +
-          '<g transform="rotate(' + (d * arc(6.9)).toFixed(3) + ') translate(0 ' + -R + ')"><rect x="-1.2" y="-.85" width="2.4" height="1.7" rx=".6" fill="url(#' + id + ')" stroke="#8A6410" stroke-width=".12"/><circle cx="' + d * 1.2 + '" r=".35" fill="#2A1A02"/></g>';
+        g += '<g transform="rotate(' + ((l.rot * 180) / Math.PI + d * arc(3.4)).toFixed(3) + ') translate(0 ' + -R + ')"><rect x="-2.1" y="-1.9" width="4.2" height="3.8" rx="1.5" fill="url(#' + id + ')" stroke="#8A6410" stroke-width=".15"/><ellipse rx="1.1" ry=".8" fill="#3B2A06" opacity=".75"/></g>' +
+          '<g transform="rotate(' + ((l.rot * 180) / Math.PI + d * arc(6.9)).toFixed(3) + ') translate(0 ' + -R + ')"><rect x="-1.2" y="-.85" width="2.4" height="1.7" rx=".6" fill="url(#' + id + ')" stroke="#8A6410" stroke-width=".12"/><circle cx="' + d * 1.2 + '" r=".35" fill="#2A1A02"/></g>';
       });
       return '<circle r="' + R + '" fill="none" stroke="#6E0711" stroke-width="1.75"/><circle r="' + R + '" fill="none" stroke="#B5121B" stroke-width="1.45"/>' +
         '<path d="' + b + '" fill="none" stroke="#7E0A14" stroke-width=".2" stroke-opacity=".55" stroke-linecap="round"/><path d="' + a + '" fill="none" stroke="#E0525A" stroke-width=".2" stroke-opacity=".7" stroke-linecap="round"/>' + g;
@@ -319,13 +319,14 @@
     const Ceff = Math.max(C, total + cl);
     const R = Ceff / TAU;
     let s = cl / 2;
+    const rot = cl ? Math.PI : 0; // dây cable: điểm bắt đầu ở hướng 6 giờ
     const items = beads.map((b) => {
       const p = P[b.pid];
-      const th = ((s + p.w / 2) / Ceff) * TAU;
+      const th0 = ((s + p.w / 2) / Ceff) * TAU, th = th0 + rot;
       s += p.w;
-      return { b: b, p: p, th: th, x: R * Math.sin(th), y: -R * Math.cos(th), deg: (th * 180) / Math.PI };
+      return { b: b, p: p, th: th, th0: th0, x: R * Math.sin(th), y: -R * Math.cos(th), deg: (th * 180) / Math.PI };
     });
-    return { items: items, C: C - cl, total: total, Ceff: Ceff, R: R, gap: Ceff - total };
+    return { items: items, C: C - cl, rot: rot, total: total, Ceff: Ceff, R: R, gap: Ceff - total };
   }
 
   const BASE_HALF = 52, PLATE_R = 49;
@@ -647,9 +648,9 @@
   }
   function targetIndex(uid, pt) {
     const base = layout(state.beads, state.sizeCm);
-    const th = (Math.atan2(pt.x, -pt.y) + TAU) % TAU;
+    const th = (Math.atan2(pt.x, -pt.y) - base.rot + TAU * 2) % TAU;
     let k = 0;
-    base.items.forEach((it) => { if (it.b.uid !== uid && it.th < th) k++; });
+    base.items.forEach((it) => { if (it.b.uid !== uid && it.th0 < th) k++; });
     return k;
   }
 

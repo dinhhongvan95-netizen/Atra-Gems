@@ -37,9 +37,8 @@ async function upload(f,folder){
 }
 const rmImg=async u=>{if(u&&u.includes('/'+B+'/')){await sb.storage.from(B).remove([decodeURIComponent(u.split('/'+B+'/')[1].split('?')[0])])}};
 function login(msg){
-  $('#app').innerHTML='<div class="box"><h1>ATRA GEMS</h1><p style="color:var(--ink2);margin:0">Khu vực quản trị</p><label>Email<input id="em" type="email" autocomplete="username"></label><label>Mật khẩu<input id="pw" type="password" autocomplete="current-password"></label><div style="color:var(--danger)">'+esc(msg||'')+'</div><button class="btn p" id="go">Đăng nhập</button></div>';
-  const go=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return login('Sai email hoặc mật khẩu.');start()};
-  $('#go').onclick=go;$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  $('#app').innerHTML='<form class="box" id="lf"><h1>ATRA GEMS</h1><p style="color:var(--ink2);margin:0">Khu vực quản trị · Phiên bản 3</p><label>Email<input id="em" name="email" type="email" autocomplete="username" required></label><label>Mật khẩu<input id="pw" name="password" type="password" autocomplete="current-password" required></label><div style="color:var(--danger)">'+esc(msg||'')+'</div><button class="btn p" id="go" type="submit">Đăng nhập</button></form>';
+  $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#go').disabled=true;const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return login('Sai email hoặc mật khẩu.');start()});
 }
 async function start(){
   const{data:{session}}=await sb.auth.getSession();if(!session)return login();
