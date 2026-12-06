@@ -1,0 +1,98 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ATRA GEMS · Quản trị</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cormorant+Garamond:wght@600&display=swap">
+<style>
+:root{--bg:#FBF8F3;--card:#FFFDF9;--line:#E2D8C8;--ink:#1D2A4A;--ink2:#5B6480;--pink:#F0D5D6;--sage:#A9BBA4;--danger:#8E3B48}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Be Vietnam Pro",system-ui,sans-serif}
+h1{font:600 24px "Cormorant Garamond",serif;letter-spacing:.2em;margin:0}.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.btn{min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:inherit}.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.d{color:var(--danger)}.btn:disabled{opacity:.5}
+.tabs{display:flex;gap:6px;padding:12px 16px;overflow-x:auto}.tabs .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0 16px 24px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer}.c.off{opacity:.55}
+.im{height:110px;display:grid;place-items:center;background:#F8F3EA;border-radius:12px;overflow:hidden}.im img{max-width:100%;max-height:100%;object-fit:contain}.ph{width:60px;height:60px;border-radius:50%}
+.c small{color:var(--ink2)}.box{max-width:340px;margin:12vh auto;padding:20px;display:flex;flex-direction:column;gap:10px}
+input,select,textarea{width:100%;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit}label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2);margin-top:8px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);width:min(420px,94vw);padding:16px}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#t{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;display:none;z-index:9;max-width:92vw}.empty{padding:30px;text-align:center;color:var(--ink2)}
+</style></head><body><div id="app"></div><dialog id="dlg"></dialog><div id="t"></div>
+<script src="/config.js"></script><script src="/vendor/supabase.js"></script>
+<script>
+const C=window.ATRA_CONFIG||{},$=s=>document.querySelector(s),B='atra';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS={stone:'Hạt đá',charm:'Charm',spacer:'Hạt ngăn cách',accessory:'Phụ kiện',cord:'Dây vòng tay'};
+const src=u=>u&&!/^(https?:|\/)/.test(u)?'/'+u:u;
+let sb,tab='stone',rows=[],cords=[];
+function say(m){const t=$('#t');t.textContent=m;t.style.display='block';clearTimeout(say.k);say.k=setTimeout(()=>t.style.display='none',4500)}
+async function prep(f){
+  if(!/^image\/(png|jpe?g|webp)$/.test(f.type))throw new Error('Chỉ nhận ảnh PNG, JPG, JPEG hoặc WEBP.');
+  if(f.size>10e6)throw new Error('Ảnh quá lớn (tối đa 10 MB).');
+  const bm=await createImageBitmap(f),k=Math.min(1,900/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');
+  cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+  const type=f.type==='image/jpg'?'image/jpeg':f.type,blob=await new Promise(r=>cv.toBlob(r,type,.92));
+  return{blob,type,aspect:+(bm.width/bm.height).toFixed(3)};
+}
+async function upload(f,folder){
+  const p=await prep(f),ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[p.type],path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext;
+  const{error}=await sb.storage.from(B).upload(path,p.blob,{contentType:p.type,cacheControl:'31536000'});if(error)throw error;
+  return{url:sb.storage.from(B).getPublicUrl(path).data.publicUrl,aspect:p.aspect};
+}
+const rmImg=async u=>{if(u&&u.includes('/'+B+'/')){await sb.storage.from(B).remove([decodeURIComponent(u.split('/'+B+'/')[1].split('?')[0])])}};
+function login(msg){
+  $('#app').innerHTML='<div class="box"><h1>ATRA GEMS</h1><p style="color:var(--ink2);margin:0">Khu vực quản trị</p><label>Email<input id="em" type="email" autocomplete="username"></label><label>Mật khẩu<input id="pw" type="password" autocomplete="current-password"></label><div style="color:var(--danger)">'+esc(msg||'')+'</div><button class="btn p" id="go">Đăng nhập</button></div>';
+  const go=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return login('Sai email hoặc mật khẩu.');start()};
+  $('#go').onclick=go;$('#pw').onkeydown=e=>e.key==='Enter'&&go();
+}
+async function start(){
+  const{data:{session}}=await sb.auth.getSession();if(!session)return login();
+  const{data:ok}=await sb.rpc('is_admin');
+  if(!ok){await sb.auth.signOut();return login('Tài khoản này chưa được cấp quyền quản trị.')}
+  await load();
+}
+async function load(){
+  try{
+    const[p,c]=await Promise.all([sb.from('products').select('*').order('sort_order').order('created_at'),sb.from('cords').select('*').order('sort_order')]);
+    if(p.error||c.error)throw(p.error||c.error);rows=p.data;cords=c.data;
+  }catch(e){say('Không tải được dữ liệu: '+(e.message||e))}
+  draw();
+}
+function draw(){
+  const list=tab==='cord'?cords:rows.filter(r=>r.category===tab);
+  $('#app').innerHTML='<div class="top"><h1>ATRA GEMS</h1><span>'+(tab!=='cord'?'<button class="btn p" id="new">+ Tải sản phẩm mới</button> ':'')+'<button class="btn" id="out">Đăng xuất</button></span></div><div class="tabs">'+Object.keys(CATS).map(k=>'<button class="btn" data-t="'+k+'" aria-pressed="'+(k===tab)+'">'+CATS[k]+'</button>').join('')+'</div>'+
+  (list.length?'<div class="grid">'+list.map(r=>'<div class="c'+(r.is_visible?'':' off')+'" data-id="'+esc(r.id)+'"><div class="im">'+(r.image_url?'<img src="'+esc(src(r.image_url))+'" alt="">':'<div class="ph" style="background:'+esc(r.color||'#ddd')+'"></div>')+'</div><b>'+esc(r.name)+'</b><small>'+(r.size_mm?r.size_mm+' mm · ':'')+(r.image_url?'':'chưa có ảnh · ')+(r.is_visible?'đang hiện':'đang ẩn')+'</small>'+(tab!=='cord'?'<button class="btn" data-v="'+esc(r.id)+'">'+(r.is_visible?'Ẩn':'Hiện')+'</button>':'')+'</div>').join('')+'</div>':'<div class="empty">Chưa có sản phẩm trong nhóm này.</div>');
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+  $('#out').onclick=async()=>{await sb.auth.signOut();login()};if($('#new'))$('#new').onclick=()=>form(null);
+  document.querySelectorAll('[data-id]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-v]'))return;form(list.find(r=>String(r.id)===el.dataset.id))});
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{const r=rows.find(x=>x.id===b.dataset.v);const{error}=await sb.from('products').update({is_visible:!r.is_visible,updated_at:new Date().toISOString()}).eq('id',r.id);error?say('Lỗi: '+error.message):load()});
+}
+function form(it){
+  const cord=tab==='cord',d=$('#dlg'),n=!it;it=it||{category:tab,is_visible:true};
+  d.innerHTML='<h3 style="margin:0">'+(n?'Sản phẩm mới':esc(it.name))+'</h3><div class="im" style="margin-top:10px"><img id="pv" '+(it.image_url?'src="'+esc(src(it.image_url))+'"':'style="display:none"')+' alt=""></div>'+
+  '<label>'+(n?'Chọn ảnh (PNG nền trong suốt là đẹp nhất)':'Đổi ảnh (để trống nếu giữ ảnh cũ)')+'<input id="fl" type="file" accept="image/png,image/jpeg,image/webp"></label>'+
+  '<label>Tên<input id="nm" value="'+esc(it.name)+'"></label>'+(cord?'':
+  '<label>Nhóm<select id="ct">'+Object.keys(CATS).filter(k=>k!=='cord').map(k=>'<option value="'+k+'"'+(k===it.category?' selected':'')+'>'+CATS[k]+'</option>').join('')+'</select></label>'+
+  '<label>Kích thước (mm): đường kính hạt, hoặc chiều dài charm<input id="sz" type="number" step="0.1" min="1" value="'+esc(it.size_mm)+'"></label>'+
+  '<label>Mô tả ngắn<textarea id="ds" rows="2">'+esc(it.description)+'</textarea></label>'+
+  '<label style="flex-direction:row;align-items:center;gap:8px"><input id="vs" type="checkbox" style="width:auto;min-height:0" '+(it.is_visible?'checked':'')+'> Hiện cho khách hàng</label>')+
+  '<div class="row">'+(n?'':'<button class="btn d" id="dl">Xoá</button>')+'<button class="btn" id="cx">Đóng</button><button class="btn p" id="sv">Lưu</button></div>';
+  d.showModal();$('#cx').onclick=()=>d.close();
+  $('#fl').onchange=e=>{const f=e.target.files[0];if(f){$('#pv').src=URL.createObjectURL(f);$('#pv').style.display=''}};
+  if($('#dl'))$('#dl').onclick=async()=>{if(!confirm('Xoá "'+it.name+'" vĩnh viễn? Không hoàn tác được. (Nếu chỉ muốn tạm ngưng, hãy dùng nút Ẩn.)'))return;
+    const{error}=await sb.from('products').delete().eq('id',it.id);if(error)return say('Lỗi: '+error.message);await rmImg(it.image_url);d.close();say('Đã xoá.');load()};
+  $('#sv').onclick=async()=>{
+    const btn=$('#sv'),f=$('#fl').files[0],name=$('#nm').value.trim();
+    if(!name)return say('Hãy nhập tên.');if(n&&!f)return say('Hãy chọn một ảnh.');
+    btn.disabled=true;
+    try{
+      const img=f?await upload(f,cord?'cords':'products'):null,now=new Date().toISOString();let r;
+      if(cord){const u={name,updated_at:now};if(img)u.image_url=img.url;r=await sb.from('cords').update(u).eq('id',it.id)}
+      else{const sz=parseFloat($('#sz').value);if(!(sz>0))throw new Error('Hãy nhập kích thước (mm).');
+        const u={name,category:$('#ct').value,size_mm:sz,description:$('#ds').value.trim()||null,is_visible:$('#vs').checked,updated_at:now};
+        if(img){u.image_url=img.url;u.image_aspect=img.aspect}
+        r=n?await sb.from('products').insert(u):await sb.from('products').update(u).eq('id',it.id)}
+      if(r.error)throw r.error;if(img&&it.image_url)await rmImg(it.image_url);
+      d.close();say('Đã lưu. Khách hàng sẽ thấy thay đổi khi tải lại trang.');load();
+    }catch(e){say('Lỗi: '+(e.message||e));btn.disabled=false}
+  };
+}
+if(!C.supabaseUrl||!C.supabaseAnonKey){$('#app').innerHTML='<div class="box"><h1>ATRA GEMS</h1><p>Chưa cấu hình Supabase. Hãy làm bước dán SUPABASE_URL và SUPABASE_ANON_KEY trong Vercel (xem HUONG-DAN.md), rồi Redeploy.</p></div>'}
+else{sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);start()}
+</script></body></html>
