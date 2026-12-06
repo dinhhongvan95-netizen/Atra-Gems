@@ -302,8 +302,8 @@
       const arc = (mm) => ((mm / R) * 180) / Math.PI;
       let g = '<defs>' + metal(id, '#D9A520', true) + '</defs>';
       [-1, 1].forEach((d) => {
-        g += '<g transform="rotate(' + ((l.rot * 180) / Math.PI + d * arc(3.4)).toFixed(3) + ') translate(0 ' + -R + ')"><rect x="-2.1" y="-1.9" width="4.2" height="3.8" rx="1.5" fill="url(#' + id + ')" stroke="#8A6410" stroke-width=".15"/><ellipse rx="1.1" ry=".8" fill="#3B2A06" opacity=".75"/></g>' +
-          '<g transform="rotate(' + ((l.rot * 180) / Math.PI + d * arc(6.9)).toFixed(3) + ') translate(0 ' + -R + ')"><rect x="-1.2" y="-.85" width="2.4" height="1.7" rx=".6" fill="url(#' + id + ')" stroke="#8A6410" stroke-width=".12"/><circle cx="' + d * 1.2 + '" r=".35" fill="#2A1A02"/></g>';
+        g += '<g transform="rotate(' + (d * arc(3.4)).toFixed(3) + ') translate(0 ' + -R + ')"><rect x="-2.1" y="-1.9" width="4.2" height="3.8" rx="1.5" fill="url(#' + id + ')" stroke="#8A6410" stroke-width=".15"/><ellipse rx="1.1" ry=".8" fill="#3B2A06" opacity=".75"/></g>' +
+          '<g transform="rotate(' + (d * arc(6.9)).toFixed(3) + ') translate(0 ' + -R + ')"><rect x="-1.2" y="-.85" width="2.4" height="1.7" rx=".6" fill="url(#' + id + ')" stroke="#8A6410" stroke-width=".12"/><circle cx="' + d * 1.2 + '" r=".35" fill="#2A1A02"/></g>';
       });
       return '<circle r="' + R + '" fill="none" stroke="#6E0711" stroke-width="1.75"/><circle r="' + R + '" fill="none" stroke="#B5121B" stroke-width="1.45"/>' +
         '<path d="' + b + '" fill="none" stroke="#7E0A14" stroke-width=".2" stroke-opacity=".55" stroke-linecap="round"/><path d="' + a + '" fill="none" stroke="#E0525A" stroke-width=".2" stroke-opacity=".7" stroke-linecap="round"/>' + g;
@@ -316,12 +316,23 @@
     const cl = closureMm(), C = sizeCm * 10;
     let total = 0;
     beads.forEach((b) => { total += P[b.pid].w; });
-    const Ceff = Math.max(C, total + cl);
+    let Ceff = Math.max(C, total + cl), split = -1;
+    /* Dây cable: hạt bắt đầu ở 6 giờ, khoá vàng nằm ở 12 giờ (đối diện), dãy hạt chạy theo chiều kim đồng hồ qua khoá. */
+    if (cl) {
+      for (let guard = 0; guard < 400; guard++) {
+        const h = (Ceff - cl) / 2;
+        let acc = 0; split = 0;
+        while (split < beads.length && acc + P[beads[split].pid].w <= h + 1e-9) { acc += P[beads[split].pid].w; split++; }
+        if (total - acc <= h + 1e-9) break;
+        Ceff += 0.5;
+      }
+    }
     const R = Ceff / TAU;
-    let s = cl / 2;
-    const rot = cl ? Math.PI : 0; // dây cable: điểm bắt đầu ở hướng 6 giờ
-    const items = beads.map((b) => {
+    const rot = cl ? Math.PI : 0;
+    let s = 0;
+    const items = beads.map((b, i) => {
       const p = P[b.pid];
+      if (cl && i === split) s = (Ceff - cl) / 2 + cl;
       const th0 = ((s + p.w / 2) / Ceff) * TAU, th = th0 + rot;
       s += p.w;
       return { b: b, p: p, th: th, th0: th0, x: R * Math.sin(th), y: -R * Math.cos(th), deg: (th * 180) / Math.PI };
