@@ -1,0 +1,320 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Atra Gems Bracelet Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap">
+<style>
+  /* Bố cục: thư viện bên trái, sân khấu vòng tay ở giữa, chi tiết hạt bên phải.
+     Dưới 1100px: sân khấu chiếm màn hình, thư viện thành ngăn kéo phía dưới. */
+  :root {
+    --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bg: #FBF8F3;
+    --panel: #F5EFE6;
+    --card: #FFFDF9;
+    --stage: #EFE7DA;
+    --plate: #F8F3EA;
+    --line: #E2D8C8;
+    --ink: #1D2A4A;
+    --ink2: #5B6480;
+    --accent: #1D2A4A;
+    --on-accent: #FBF8F3;
+    --pink: #F0D5D6;
+    --pink-ink: #7E4650;
+    --sage: #A9BBA4;
+    --sage-ink: #46604A;
+    --sel: #1D2A4A;
+    --selfill: rgba(240, 213, 214, .55);
+    --cord: #9C8E7C;
+    --danger: #8E3B48;
+    --gutL: max(16px, env(safe-area-inset-left, 0px));
+    --gutR: max(16px, env(safe-area-inset-right, 0px));
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1629; --panel: #151E37; --card: #1C2744; --stage: #0C1224; --plate: #172140; --line: #2B3857;
+      --ink: #F3EDE3; --ink2: #A9B1C7; --accent: #F0D5D6; --on-accent: #1D2A4A;
+      --pink: #4A3A50; --pink-ink: #F0D5D6; --sage: #5E7260; --sage-ink: #C5D4C0;
+      --sel: #F0D5D6; --selfill: rgba(240, 213, 214, .14); --cord: #7C86A3; --danger: #E7A0AB;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1629; --panel: #151E37; --card: #1C2744; --stage: #0C1224; --plate: #172140; --line: #2B3857;
+    --ink: #F3EDE3; --ink2: #A9B1C7; --accent: #F0D5D6; --on-accent: #1D2A4A;
+    --pink: #4A3A50; --pink-ink: #F0D5D6; --sage: #5E7260; --sage-ink: #C5D4C0;
+    --sel: #F0D5D6; --selfill: rgba(240, 213, 214, .14); --cord: #7C86A3; --danger: #E7A0AB;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.45; overflow: hidden; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .42; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h1, h2, h3, h4, p { margin: 0; }
+  .ic { flex: none; display: block; }
+  .muted { color: var(--ink2); }
+  .pad { padding: 14px 4px; }
+
+  .app {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr) minmax(260px, 320px);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "head head head" "lib stage insp";
+  }
+
+  /* Đầu trang */
+  .head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px var(--gutR) 12px var(--gutL); border-bottom: 1px solid var(--line); background: var(--bg); }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-mark { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--pink); color: var(--pink-ink); flex: none; }
+  .brand h1 { font-family: var(--serif); font-weight: 600; font-size: 24px; letter-spacing: .26em; line-height: 1; padding-left: .02em; }
+  .brand p { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); margin-top: 4px; }
+  .head-actions { display: flex; gap: 8px; flex: none; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 500; transition: background .15s, border-color .15s; }
+  .btn:hover:not(:disabled) { border-color: var(--ink2); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .btn.primary:hover:not(:disabled) { opacity: .9; }
+  .btn.sm { min-height: 34px; padding: 0 12px; font-size: 13px; gap: 5px; }
+  .btn.danger { color: var(--danger); }
+  .iconbtn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid transparent; background: transparent; }
+  .iconbtn:hover:not(:disabled) { background: var(--panel); }
+
+  /* Thư viện */
+  .lib { grid-area: lib; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); padding-left: var(--gutL); }
+  .tabs { display: flex; align-items: center; gap: 2px; padding: 12px 8px 0 0; border-bottom: 1px solid var(--line); }
+  .tabs [data-tab] { flex: 1; min-height: 42px; padding: 0 6px; border: 0; background: transparent; color: var(--ink2); font-weight: 500; font-size: 13px; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .tabs [data-tab][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  #drawerToggle { display: none; }
+  .lib-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 18px 0; }
+  .lib-body > section { display: flex; flex-direction: column; gap: 12px; }
+  .search { position: relative; }
+  .search .ic { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--ink2); }
+  .search input { width: 100%; min-height: 42px; padding: 0 14px 0 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+  .search input::placeholder { color: var(--ink2); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .chips button { flex: none; min-height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 13px; white-space: nowrap; }
+  .chips button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .grid .full { grid-column: 1 / -1; }
+  .card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); cursor: pointer; min-width: 0; transition: border-color .15s, transform .15s; }
+  .card:hover { border-color: var(--sage); transform: translateY(-1px); }
+  .card-img { position: relative; display: grid; place-items: center; height: 84px; border-radius: 12px; background: var(--plate); }
+  .tag-ph { position: absolute; left: 6px; bottom: 5px; font-size: 10px; letter-spacing: .04em; padding: 1px 7px; border-radius: 999px; background: var(--bg); color: var(--ink2); border: 1px dashed var(--line); }
+  .card-txt { min-width: 0; }
+  .card h4 { font-size: 13px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .card p { font-size: 12px; color: var(--ink2); }
+  .add { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; border-radius: 999px; border: 1px solid var(--sage); background: transparent; color: var(--sage-ink); font-size: 13px; font-weight: 500; }
+  .add:hover { background: var(--sage); color: #1D2A4A; }
+  .note { font-size: 12px; color: var(--ink2); padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); }
+
+  .pcard { display: flex; gap: 12px; padding: 10px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+  .pcard-img { flex: none; width: 84px; height: 84px; }
+  .pcard-img svg { display: block; border-radius: 12px; }
+  .pcard-txt { min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; flex: 1; }
+  .pcard h4 { font-family: var(--serif); font-size: 19px; font-weight: 600; line-height: 1.1; }
+  .pcard p { font-size: 12px; color: var(--ink2); }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .name-in { width: 100%; min-height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-family: var(--serif); font-size: 18px; font-weight: 600; }
+  #presetList, #savedList { display: flex; flex-direction: column; gap: 10px; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 22px 14px; border: 1px dashed var(--line); border-radius: 16px; color: var(--ink2); }
+  .empty-ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--pink); color: var(--pink-ink); }
+
+  /* Sân khấu */
+  .stage { grid-area: stage; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--stage); }
+  .stage-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 16px; }
+  .sizes { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); max-width: 100%; overflow-x: auto; }
+  .sizes .lbl { padding: 0 8px 0 10px; font-size: 12px; color: var(--ink2); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .sizes button { min-height: 34px; padding: 0 12px; border-radius: 999px; border: 0; background: transparent; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .sizes button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .meter { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
+  .meter-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .meter-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  #meterFill { height: 100%; width: 0; border-radius: 999px; background: var(--sage); transition: width .25s; }
+  .meter.over #meterFill { background: var(--danger); }
+  #meterText { font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  .meter.over #meterText { color: var(--danger); }
+
+  .canvas-wrap { position: relative; flex: 1; min-height: 0; }
+  #svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: default; }
+  #svg.dragging { cursor: grabbing; }
+  .piece { cursor: grab; }
+  .piece.float { pointer-events: none; }
+  .piece.ghost { opacity: .35; }
+  .piece.pop .inner { transform-box: fill-box; transform-origin: center; animation: pop .35s ease-out; }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .selbox { fill: var(--selfill); stroke: var(--sel); stroke-width: .45; stroke-dasharray: 1.1 .8; }
+  .ctr { font-family: var(--serif); font-weight: 600; font-size: 4.4px; fill: var(--ink); pointer-events: none; }
+  .ctr2 { font-family: var(--sans); font-size: 2.1px; letter-spacing: .12px; fill: var(--ink2); pointer-events: none; }
+
+  .toolbar { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(29, 42, 74, .12); max-width: calc(100% - 24px); }
+  .toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+  #zoomVal { min-width: 52px; min-height: 38px; border: 0; background: transparent; border-radius: 999px; font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 500; }
+  #zoomVal:hover { background: var(--panel); }
+  .toolbar .reset-txt { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px 0 10px; border-radius: 999px; border: 0; background: transparent; font-size: 13px; font-weight: 500; }
+  .toolbar .reset-txt:hover:not(:disabled) { background: var(--panel); }
+
+  .toast { position: absolute; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 8px); opacity: 0; pointer-events: none; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 28px); padding: 10px 14px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 13px; transition: opacity .2s, transform .2s; z-index: 5; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast-act { border: 0; background: transparent; color: var(--pink); font-weight: 600; padding: 4px 2px; white-space: nowrap; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .toast { background: var(--card); color: var(--ink); border: 1px solid var(--line); } }
+  :root[data-theme="dark"] .toast { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+
+  /* Chi tiết hạt */
+  .insp { grid-area: insp; min-height: 0; overflow-y: auto; background: var(--panel); border-left: 1px solid var(--line); padding: 16px var(--gutR) 18px 16px; display: flex; flex-direction: column; gap: 16px; }
+  .insp h2 { font-family: var(--serif); font-size: 22px; font-weight: 600; margin-bottom: 10px; }
+  .sel-card { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+  .sel-thumb { flex: none; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 12px; background: var(--plate); }
+  .sel-info { flex: 1; min-width: 0; }
+  .sel-info h3 { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+  .sel-info p { font-size: 12px; color: var(--ink2); }
+  .sel-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-top: 12px; font-size: 12px; color: var(--ink2); }
+  .field select { min-height: 40px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; width: 100%; }
+  .list-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .list-head span { font-size: 12px; color: var(--ink2); }
+  .list { display: flex; flex-direction: column; gap: 2px; max-height: 340px; overflow-y: auto; }
+  .row { display: grid; grid-template-columns: 22px 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 38px; padding: 3px 8px; border: 0; border-radius: 10px; background: transparent; text-align: left; }
+  .row:hover { background: var(--card); }
+  .row.on { background: var(--pink); color: var(--pink-ink); }
+  .row-i { font-size: 11px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  .row.on .row-i { color: var(--pink-ink); }
+  .row-t { display: grid; place-items: center; }
+  .row-n { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row-s { font-size: 11px; color: var(--ink2); white-space: nowrap; }
+  .row.on .row-s { color: var(--pink-ink); }
+
+  /* Máy tính bảng và điện thoại */
+  @media (max-width: 1099px) {
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(260px, 1fr) auto auto; grid-template-areas: "head" "stage" "insp" "lib"; overflow-y: auto; }
+    .head { padding-block: 10px; }
+    .brand-mark { width: 32px; height: 32px; }
+    .brand h1 { font-size: 20px; letter-spacing: .22em; }
+    .brand p { display: none; }
+    .stage-top { padding: 10px var(--gutR) 6px var(--gutL); }
+    .insp { display: none; border-left: 0; border-top: 1px solid var(--line); padding: 12px var(--gutR) 12px var(--gutL); gap: 0; }
+    .insp.has-sel { display: flex; }
+    .insp > h2, .insp > .list-head, .insp > .list { display: none; }
+    .sel-actions { margin-top: 8px; }
+    .field { flex-direction: row; align-items: center; gap: 10px; margin-top: 8px; }
+    .field select { flex: 1; }
+    .lib { border-right: 0; border-top: 1px solid var(--line); padding-left: var(--gutL); padding-right: var(--gutR); max-height: 44vh; }
+    .tabs { padding-right: 0; }
+    #drawerToggle { display: grid; margin-left: 4px; }
+    .lib.collapsed .lib-body { display: none; }
+    .lib-body { padding-right: 0; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+    .card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .card-img { height: 64px; width: 64px; flex: none; }
+    .card-img svg { width: 56px; height: 56px; }
+    .card-txt { flex: 1; min-width: 56px; }
+    .add { width: 100%; }
+    .toolbar { bottom: 10px; }
+    .toast { bottom: 66px; }
+  }
+  @media (max-width: 520px) {
+    .head-actions .btn .t { display: none; }
+    .head-actions .btn { width: 42px; padding: 0; }
+    .sizes .lbl { display: none; }
+    .sizes button { padding: 0 10px; }
+    .meter { min-width: 100%; }
+    .toolbar .reset-txt .t { display: none; }
+    .toolbar .reset-txt { padding: 0 10px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card-img { width: 100%; height: 72px; }
+    .card-img svg { width: 60px; height: 60px; }
+  }
+  .sizes button{display:inline-flex;align-items:center}.sizes button img{width:22px;height:22px;border-radius:50%;object-fit:cover;margin-right:6px}
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="app" id="app">
+  <header class="head">
+    <div class="brand">
+      <span class="brand-mark" data-icon="gem" data-size="20"></span>
+      <div>
+        <h1>ATRA GEMS</h1>
+        <p>Bracelet Design Studio</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="btn" id="btnSave" aria-label="Lưu thiết kế"><span data-icon="save" data-size="18" style="display:contents"></span><span class="t">Lưu thiết kế</span></button>
+      <button type="button" class="btn primary" id="btnPng" aria-label="Tải ảnh PNG"><span data-icon="download" data-size="18" style="display:contents"></span><span class="t">Tải ảnh PNG</span></button>
+    </div>
+  </header>
+
+  <aside class="lib" id="lib" aria-label="Thư viện sản phẩm">
+    <div class="tabs" id="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="lib" aria-selected="true">Thư viện</button>
+      <button type="button" role="tab" data-tab="presets" aria-selected="false">Mẫu thiết kế</button>
+      <button type="button" role="tab" data-tab="saved" aria-selected="false">Đã lưu</button>
+      <button type="button" class="iconbtn" id="drawerToggle" aria-expanded="true" aria-label="Thu gọn thư viện"></button>
+    </div>
+    <div class="lib-body">
+      <section id="panelLib">
+        <label class="search"><span data-icon="search" data-size="18" style="display:contents"></span><input type="search" id="q" placeholder="Tìm hạt, charm, phụ kiện" autocomplete="off" aria-label="Tìm sản phẩm"></label>
+        <div class="chips" id="chips" role="group" aria-label="Lọc theo nhóm"></div>
+        <div class="grid" id="grid"></div>
+        <p class="note" id="phNote" hidden>Một số sản phẩm đang hiển thị hình minh hoạ tạm thời, ảnh thật sẽ được cập nhật sớm.</p>
+      </section>
+      <section id="panelPresets" hidden>
+        <p class="muted">Chọn một mẫu để bắt đầu, rồi tuỳ chỉnh tiếp. Mẫu được xếp vừa đúng cỡ tay đang chọn.</p>
+        <div id="presetList"></div>
+      </section>
+      <section id="panelSaved" hidden>
+        <p class="muted">Thiết kế được lưu ngay trong trình duyệt này.</p>
+        <div id="savedList"></div>
+      </section>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top">
+      <div class="sizes" id="sizes-wrap" role="group" aria-label="Cỡ tay">
+        <span class="lbl"><span data-icon="ruler" data-size="16" style="display:contents"></span>Cỡ tay</span>
+        <span id="sizes" style="display:inline-flex;gap:4px"></span>
+      </div>
+      <div class="sizes" id="cords" role="group" aria-label="Loại dây"></div>
+      <div class="meter" id="meter">
+        <div class="meter-main">
+          <div class="meter-bar" aria-hidden="true"><div id="meterFill"></div></div>
+          <div id="meterText" aria-live="polite"></div>
+        </div>
+        <button type="button" class="btn sm" id="btnFill" title="Thêm hạt theo thứ tự đang có cho đến khi vừa cỡ tay"><span data-icon="fill" data-size="16" style="display:contents"></span>Lấp đầy</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <svg id="svg" viewBox="-52 -52 104 104" role="img" aria-label="Xem trước vòng tay. Chạm vào hạt để chọn, kéo để đổi vị trí."><g id="scene"></g></svg>
+      <div class="toolbar" role="toolbar" aria-label="Công cụ thiết kế">
+        <button type="button" class="iconbtn" id="btnUndo" aria-label="Hoàn tác" title="Hoàn tác (Ctrl+Z)" data-icon="undo"></button>
+        <button type="button" class="iconbtn" id="btnRedo" aria-label="Làm lại" title="Làm lại (Ctrl+Shift+Z)" data-icon="redo"></button>
+        <span class="sep" aria-hidden="true"></span>
+        <button type="button" class="iconbtn" id="btnZoomOut" aria-label="Thu nhỏ" title="Thu nhỏ" data-icon="zoomout"></button>
+        <button type="button" id="zoomVal" aria-label="Đặt lại mức thu phóng" title="Về 100%">100%</button>
+        <button type="button" class="iconbtn" id="btnZoomIn" aria-label="Phóng to" title="Phóng to" data-icon="zoomin"></button>
+        <span class="sep" aria-hidden="true"></span>
+        <button type="button" class="reset-txt" id="btnReset" aria-label="Xoá toàn bộ thiết kế" title="Xoá toàn bộ thiết kế"><span data-icon="reset" data-size="18" style="display:contents"></span><span class="t">Làm mới</span></button>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <aside class="insp" id="insp" aria-label="Chi tiết hạt">
+    <h2>Chi tiết hạt</h2>
+    <div id="inspSel"></div>
+    <div class="list-head"><h2 style="margin:0;font-size:18px">Dải hạt</h2><span><span id="listCount">0</span> mắt xích</span></div>
+    <div class="list" id="inspList"></div>
+  </aside>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+</body></html>

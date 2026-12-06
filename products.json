@@ -1,0 +1,431 @@
+{
+  "_readme": [
+    "Đây là nơi duy nhất chứa dữ liệu sản phẩm. Giao diện (index.html, app.js) không cần sửa khi thêm, xoá hoặc đổi sản phẩm.",
+    "Thêm sản phẩm: sao chép một dòng trong 'products', đổi 'id' (duy nhất), 'name', 'category' (stone, charm, spacer, accessory) và kích thước.",
+    "Ảnh thật: đặt tệp ảnh PNG, WebP hoặc SVG nền trong suốt cạnh trang, rồi điền đường dẫn vào 'image', ví dụ \"images/thach-anh-hong-8.png\". Để null thì trang dùng ảnh mẫu có ghi nhãn 'Ảnh mẫu'.",
+    "Hạt tròn: ảnh nên vuông, cắt sát viền hạt. Charm và tua rua: ảnh đặt thẳng đứng, phần móc treo ở trên cùng; điền 'imageAspect' (rộng / cao) nếu ảnh không vuông.",
+    "sizeMm: đường kính hạt (mm), cũng là chiều dài hạt chiếm trên dây. Với hạt dẹt (vòng đệm) dùng 'w' là độ dày trên dây và 'h' là đường kính. Với charm hoặc tua rua dùng 'hang' là chiều dài phần treo, 'w' là chiều rộng khoen nối trên dây.",
+    "shape (ảnh mẫu): round, speckle, marble, faceted, pearl, rondelle, clasp, tag, knot, star, moon, heart, leaf, lotus, drop, tassel."
+  ],
+  "brand": "ATRA GEMS",
+  "sizesCm": [
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "defaultSizeCm": 16,
+  "categories": [
+    {
+      "id": "stone",
+      "name": "Hạt đá",
+      "english": "Gemstone Beads"
+    },
+    {
+      "id": "charm",
+      "name": "Charm trang trí",
+      "english": "Charms"
+    },
+    {
+      "id": "spacer",
+      "name": "Hạt ngăn cách",
+      "english": "Spacers"
+    },
+    {
+      "id": "accessory",
+      "name": "Phụ kiện",
+      "english": "Accessories"
+    }
+  ],
+  "products": [
+    {
+      "id": "rose-quartz-6",
+      "category": "stone",
+      "name": "Thạch anh hồng",
+      "sizeMm": 6,
+      "image": null,
+      "shape": "faceted",
+      "color": "#E8BEC4"
+    },
+    {
+      "id": "rose-quartz-8",
+      "category": "stone",
+      "name": "Thạch anh hồng",
+      "sizeMm": 8,
+      "image": null,
+      "shape": "faceted",
+      "color": "#E8BEC4"
+    },
+    {
+      "id": "rose-quartz-10",
+      "category": "stone",
+      "name": "Thạch anh hồng",
+      "sizeMm": 10,
+      "image": null,
+      "shape": "faceted",
+      "color": "#E8BEC4"
+    },
+    {
+      "id": "aventurine-6",
+      "category": "stone",
+      "name": "Aventurine xanh",
+      "sizeMm": 6,
+      "image": null,
+      "shape": "marble",
+      "color": "#9FB59B"
+    },
+    {
+      "id": "aventurine-8",
+      "category": "stone",
+      "name": "Aventurine xanh",
+      "sizeMm": 8,
+      "image": null,
+      "shape": "marble",
+      "color": "#9FB59B"
+    },
+    {
+      "id": "lapis-8",
+      "category": "stone",
+      "name": "Lapis lazuli",
+      "sizeMm": 8,
+      "image": null,
+      "shape": "speckle",
+      "color": "#2A3F73",
+      "accent": "#C8B084"
+    },
+    {
+      "id": "moonstone-8",
+      "category": "stone",
+      "name": "Đá mặt trăng",
+      "sizeMm": 8,
+      "image": null,
+      "shape": "pearl",
+      "color": "#E1E6EE"
+    },
+    {
+      "id": "pearl-6",
+      "category": "stone",
+      "name": "Ngọc trai",
+      "sizeMm": 6,
+      "image": null,
+      "shape": "pearl",
+      "color": "#F3EDE4"
+    },
+    {
+      "id": "pearl-8",
+      "category": "stone",
+      "name": "Ngọc trai",
+      "sizeMm": 8,
+      "image": null,
+      "shape": "pearl",
+      "color": "#F3EDE4"
+    },
+    {
+      "id": "amazonite-8",
+      "category": "stone",
+      "name": "Amazonite",
+      "sizeMm": 8,
+      "image": null,
+      "shape": "marble",
+      "color": "#8DB8AD"
+    },
+    {
+      "id": "smoky-quartz-8",
+      "category": "stone",
+      "name": "Thạch anh khói",
+      "sizeMm": 8,
+      "image": null,
+      "shape": "faceted",
+      "color": "#B09A88"
+    },
+    {
+      "id": "sunstone-8",
+      "category": "stone",
+      "name": "Đá mặt trời",
+      "sizeMm": 8,
+      "image": null,
+      "shape": "speckle",
+      "color": "#E7B49C",
+      "accent": "#C8B084"
+    },
+    {
+      "id": "charm-star",
+      "category": "charm",
+      "name": "Charm ngôi sao",
+      "sizeMm": 12,
+      "hang": 12,
+      "w": 3.2,
+      "image": null,
+      "shape": "star",
+      "color": "#C8B084",
+      "accent": "#F0D5D6"
+    },
+    {
+      "id": "charm-moon",
+      "category": "charm",
+      "name": "Charm trăng khuyết",
+      "sizeMm": 12,
+      "hang": 12,
+      "w": 3.2,
+      "image": null,
+      "shape": "moon",
+      "color": "#C5CAD3",
+      "accent": "#E1E6EE"
+    },
+    {
+      "id": "charm-heart",
+      "category": "charm",
+      "name": "Charm trái tim",
+      "sizeMm": 11,
+      "hang": 11,
+      "w": 3.2,
+      "image": null,
+      "shape": "heart",
+      "color": "#C8B084",
+      "accent": "#F0D5D6"
+    },
+    {
+      "id": "charm-leaf",
+      "category": "charm",
+      "name": "Charm chiếc lá",
+      "sizeMm": 13,
+      "hang": 13,
+      "w": 3.2,
+      "image": null,
+      "shape": "leaf",
+      "color": "#C8B084",
+      "accent": "#A9BBA4"
+    },
+    {
+      "id": "charm-lotus",
+      "category": "charm",
+      "name": "Charm hoa sen",
+      "sizeMm": 12,
+      "hang": 12,
+      "w": 3.2,
+      "image": null,
+      "shape": "lotus",
+      "color": "#C5CAD3",
+      "accent": "#F0D5D6"
+    },
+    {
+      "id": "charm-drop",
+      "category": "charm",
+      "name": "Charm giọt ngọc trai",
+      "sizeMm": 11,
+      "hang": 11,
+      "w": 3.2,
+      "image": null,
+      "shape": "drop",
+      "color": "#C8B084",
+      "accent": "#F3EDE4"
+    },
+    {
+      "id": "gold-ball-3",
+      "category": "spacer",
+      "name": "Bi champagne",
+      "sizeMm": 3,
+      "image": null,
+      "shape": "ball",
+      "color": "#C8B084"
+    },
+    {
+      "id": "silver-ball-3",
+      "category": "spacer",
+      "name": "Bi bạc",
+      "sizeMm": 3,
+      "image": null,
+      "shape": "ball",
+      "color": "#C5CAD3"
+    },
+    {
+      "id": "rondelle-gold",
+      "category": "spacer",
+      "name": "Vòng đệm champagne",
+      "sizeMm": 6,
+      "w": 2,
+      "h": 6,
+      "sizeLabel": "2 × 6 mm",
+      "image": null,
+      "shape": "rondelle",
+      "color": "#C8B084"
+    },
+    {
+      "id": "rondelle-silver",
+      "category": "spacer",
+      "name": "Vòng đệm bạc",
+      "sizeMm": 6,
+      "w": 2,
+      "h": 6,
+      "sizeLabel": "2 × 6 mm",
+      "image": null,
+      "shape": "rondelle",
+      "color": "#C5CAD3"
+    },
+    {
+      "id": "crystal-pink-4",
+      "category": "spacer",
+      "name": "Pha lê hồng",
+      "sizeMm": 4,
+      "image": null,
+      "shape": "faceted",
+      "color": "#F0CBD0"
+    },
+    {
+      "id": "clasp-lobster",
+      "category": "accessory",
+      "name": "Khoá cài tôm",
+      "sizeMm": 8,
+      "w": 8,
+      "h": 4.5,
+      "image": null,
+      "shape": "clasp",
+      "color": "#C8B084"
+    },
+    {
+      "id": "tag-atra",
+      "category": "accessory",
+      "name": "Mác ATRA",
+      "sizeMm": 7,
+      "w": 7,
+      "h": 4,
+      "image": null,
+      "shape": "tag",
+      "color": "#C8B084"
+    },
+    {
+      "id": "knot-cream",
+      "category": "accessory",
+      "name": "Nút thắt kem",
+      "sizeMm": 4,
+      "image": null,
+      "shape": "knot",
+      "color": "#F3EDE4"
+    },
+    {
+      "id": "tassel-sage",
+      "category": "accessory",
+      "name": "Tua rua sage",
+      "sizeMm": 16,
+      "hang": 16,
+      "w": 3.2,
+      "image": null,
+      "shape": "tassel",
+      "color": "#A9BBA4",
+      "accent": "#C8B084"
+    }
+  ],
+  "presets": [
+    {
+      "id": "hong-phan",
+      "name": "Hồng Phấn",
+      "description": "Thạch anh hồng và ngọc trai, nhẹ nhàng cho ngày thường.",
+      "pattern": [
+        "rose-quartz-8",
+        "pearl-8",
+        "rose-quartz-8",
+        "gold-ball-3",
+        "moonstone-8",
+        "gold-ball-3"
+      ],
+      "focal": {
+        "id": "charm-heart",
+        "at": 0.5
+      }
+    },
+    {
+      "id": "rung-sage",
+      "name": "Rừng Sage",
+      "description": "Aventurine xanh dịu cùng charm chiếc lá.",
+      "pattern": [
+        "aventurine-8",
+        "aventurine-6",
+        "pearl-8",
+        "silver-ball-3"
+      ],
+      "focal": {
+        "id": "charm-leaf",
+        "at": 0.5
+      }
+    },
+    {
+      "id": "dem-navy",
+      "name": "Đêm Navy",
+      "description": "Lapis lazuli sâu, điểm bạc và đá mặt trăng.",
+      "pattern": [
+        "lapis-8",
+        "silver-ball-3",
+        "moonstone-8",
+        "silver-ball-3",
+        "lapis-8",
+        "rondelle-silver"
+      ],
+      "focal": {
+        "id": "charm-moon",
+        "at": 0.5
+      }
+    },
+    {
+      "id": "ngoc-trai-diu",
+      "name": "Ngọc Trai Dịu",
+      "description": "Chuỗi ngọc trai thanh lịch với một giọt ngọc nhỏ.",
+      "pattern": [
+        "pearl-8",
+        "pearl-6",
+        "pearl-8",
+        "gold-ball-3"
+      ],
+      "focal": {
+        "id": "charm-drop",
+        "at": 0.5
+      }
+    },
+    {
+      "id": "be-am",
+      "name": "Be Ấm",
+      "description": "Thạch anh khói và đá mặt trời, tông trung tính ấm.",
+      "pattern": [
+        "smoky-quartz-8",
+        "sunstone-8",
+        "pearl-6",
+        "gold-ball-3"
+      ],
+      "focal": {
+        "id": "tassel-sage",
+        "at": 0.5
+      }
+    },
+    {
+      "id": "hong-sage-diu",
+      "name": "Hồng Sage Dịu",
+      "description": "Hồng và xanh sage xen kẽ, điểm vòng đệm champagne.",
+      "pattern": [
+        "rose-quartz-6",
+        "aventurine-6",
+        "rose-quartz-6",
+        "aventurine-6",
+        "rondelle-gold",
+        "crystal-pink-4"
+      ],
+      "focal": {
+        "id": "charm-lotus",
+        "at": 0.5
+      }
+    }
+  ],
+  "cords": [
+    {
+      "id": "basic",
+      "name": "Dây cơ bản",
+      "style": "basic",
+      "image": null
+    },
+    {
+      "id": "cable",
+      "name": "Dây cable",
+      "style": "cable",
+      "image": "assets/cords/cable-reference.png"
+    }
+  ]
+}
