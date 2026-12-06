@@ -36,13 +36,20 @@ async function upload(f,folder){
   return{url:sb.storage.from(B).getPublicUrl(path).data.publicUrl,aspect:p.aspect};
 }
 const rmImg=async u=>{if(u&&u.includes('/'+B+'/')){await sb.storage.from(B).remove([decodeURIComponent(u.split('/'+B+'/')[1].split('?')[0])])}};
+function why(e){const m=String((e&&e.message)||e||'');
+  if(/invalid login/i.test(m))return 'Sai email hoặc mật khẩu, hoặc tài khoản này chưa được tạo trong Supabase (Authentication → Users).';
+  if(/not confirmed/i.test(m))return 'Email chưa được xác nhận. Trong Supabase → Authentication → Users, xoá tài khoản này rồi tạo lại và tick "Auto Confirm User".';
+  if(/api key|apikey|jwt/i.test(m))return 'Khoá SUPABASE_ANON_KEY trên Vercel bị sai (phải là Publishable key). Sửa rồi Redeploy. Chi tiết: '+m;
+  if(/fetch|network|load failed/i.test(m))return 'Không kết nối được Supabase. Kiểm tra SUPABASE_URL trên Vercel (dạng https://xxxx.supabase.co) rồi Redeploy, và kiểm tra project Supabase chưa bị tạm dừng. Chi tiết: '+m;
+  return 'Lỗi: '+m}
 function login(msg){
-  $('#app').innerHTML='<form class="box" id="lf"><h1>ATRA GEMS</h1><p style="color:var(--ink2);margin:0">Khu vực quản trị · Phiên bản 3</p><label>Email<input id="em" name="email" type="email" autocomplete="username" required></label><label>Mật khẩu<input id="pw" name="password" type="password" autocomplete="current-password" required></label><div style="color:var(--danger)">'+esc(msg||'')+'</div><button class="btn p" id="go" type="submit">Đăng nhập</button></form>';
-  $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#go').disabled=true;const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return login('Sai email hoặc mật khẩu.');start()});
+  $('#app').innerHTML='<form class="box" id="lf"><h1>ATRA GEMS</h1><p style="color:var(--ink2);margin:0">Khu vực quản trị · Phiên bản 4</p><label>Email<input id="em" name="email" type="email" autocomplete="username" required></label><label>Mật khẩu<input id="pw" name="password" type="password" autocomplete="current-password" required></label><div style="color:var(--danger)">'+esc(msg||'')+'</div><button class="btn p" id="go" type="submit">Đăng nhập</button></form>';
+  $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#go').disabled=true;const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return login(why(error));start()});
 }
 async function start(){
   const{data:{session}}=await sb.auth.getSession();if(!session)return login();
-  const{data:ok}=await sb.rpc('is_admin');
+  const{data:ok,error:re}=await sb.rpc('is_admin');
+  if(re){await sb.auth.signOut();return login('Không kiểm tra được quyền quản trị (đã chạy 01_schema.sql chưa?). Chi tiết: '+re.message)}
   if(!ok){await sb.auth.signOut();return login('Tài khoản này chưa được cấp quyền quản trị.')}
   await load();
 }
