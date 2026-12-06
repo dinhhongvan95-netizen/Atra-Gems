@@ -19,7 +19,7 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);colo
 const C=window.ATRA_CONFIG||{},$=s=>document.querySelector(s),B='atra';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS={stone:'Hạt đá',charm:'Charm',spacer:'Hạt ngăn cách',accessory:'Phụ kiện',cord:'Dây vòng tay'};
-const src=u=>u&&!/^(https?:|\/)/.test(u)?'/'+u:u;
+const pic=r=>/^https?:/.test(r.image_url||'')?r.image_url:(r.style==='cable'?'/cable-reference.png':null);
 let sb,tab='stone',rows=[],cords=[];
 function say(m){const t=$('#t');t.textContent=m;t.style.display='block';clearTimeout(say.k);say.k=setTimeout(()=>t.style.display='none',4500)}
 async function prep(f){
@@ -37,9 +37,8 @@ async function upload(f,folder){
 }
 const rmImg=async u=>{if(u&&u.includes('/'+B+'/')){await sb.storage.from(B).remove([decodeURIComponent(u.split('/'+B+'/')[1].split('?')[0])])}};
 function login(msg){
-  $('#app').innerHTML='<div class="box"><h1>ATRA GEMS</h1><p style="color:var(--ink2);margin:0">Khu vực quản trị</p><label>Email<input id="em" type="email" autocomplete="username"></label><label>Mật khẩu<input id="pw" type="password" autocomplete="current-password"></label><div style="color:var(--danger)">'+esc(msg||'')+'</div><button class="btn p" id="go">Đăng nhập</button></div>';
-  const go=async()=>{const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return login('Sai email hoặc mật khẩu.');start()};
-  $('#go').onclick=go;$('#pw').onkeydown=e=>e.key==='Enter'&&go();
+  $('#app').innerHTML='<form class="box" id="lf"><h1>ATRA GEMS</h1><p style="color:var(--ink2);margin:0">Khu vực quản trị · Phiên bản 3</p><label>Email<input id="em" name="email" type="email" autocomplete="username" required></label><label>Mật khẩu<input id="pw" name="password" type="password" autocomplete="current-password" required></label><div style="color:var(--danger)">'+esc(msg||'')+'</div><button class="btn p" id="go" type="submit">Đăng nhập</button></form>';
+  $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#go').disabled=true;const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return login('Sai email hoặc mật khẩu.');start()});
 }
 async function start(){
   const{data:{session}}=await sb.auth.getSession();if(!session)return login();
@@ -57,7 +56,7 @@ async function load(){
 function draw(){
   const list=tab==='cord'?cords:rows.filter(r=>r.category===tab);
   $('#app').innerHTML='<div class="top"><h1>ATRA GEMS</h1><span>'+(tab!=='cord'?'<button class="btn p" id="new">+ Tải sản phẩm mới</button> ':'')+'<button class="btn" id="out">Đăng xuất</button></span></div><div class="tabs">'+Object.keys(CATS).map(k=>'<button class="btn" data-t="'+k+'" aria-pressed="'+(k===tab)+'">'+CATS[k]+'</button>').join('')+'</div>'+
-  (list.length?'<div class="grid">'+list.map(r=>'<div class="c'+(r.is_visible?'':' off')+'" data-id="'+esc(r.id)+'"><div class="im">'+(r.image_url?'<img src="'+esc(src(r.image_url))+'" alt="">':'<div class="ph" style="background:'+esc(r.color||'#ddd')+'"></div>')+'</div><b>'+esc(r.name)+'</b><small>'+(r.size_mm?r.size_mm+' mm · ':'')+(r.image_url?'':'chưa có ảnh · ')+(r.is_visible?'đang hiện':'đang ẩn')+'</small>'+(tab!=='cord'?'<button class="btn" data-v="'+esc(r.id)+'">'+(r.is_visible?'Ẩn':'Hiện')+'</button>':'')+'</div>').join('')+'</div>':'<div class="empty">Chưa có sản phẩm trong nhóm này.</div>');
+  (list.length?'<div class="grid">'+list.map(r=>'<div class="c'+(r.is_visible?'':' off')+'" data-id="'+esc(r.id)+'"><div class="im">'+(pic(r)?'<img src="'+esc(pic(r))+'" alt="">':'<div class="ph" style="background:'+esc(r.color||'#ddd')+'"></div>')+'</div><b>'+esc(r.name)+'</b><small>'+(r.size_mm?r.size_mm+' mm · ':'')+(pic(r)?'':'chưa có ảnh · ')+(r.is_visible?'đang hiện':'đang ẩn')+'</small>'+(tab!=='cord'?'<button class="btn" data-v="'+esc(r.id)+'">'+(r.is_visible?'Ẩn':'Hiện')+'</button>':'')+'</div>').join('')+'</div>':'<div class="empty">Chưa có sản phẩm trong nhóm này.</div>');
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
   $('#out').onclick=async()=>{await sb.auth.signOut();login()};if($('#new'))$('#new').onclick=()=>form(null);
   document.querySelectorAll('[data-id]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-v]'))return;form(list.find(r=>String(r.id)===el.dataset.id))});
@@ -65,7 +64,7 @@ function draw(){
 }
 function form(it){
   const cord=tab==='cord',d=$('#dlg'),n=!it;it=it||{category:tab,is_visible:true};
-  d.innerHTML='<h3 style="margin:0">'+(n?'Sản phẩm mới':esc(it.name))+'</h3><div class="im" style="margin-top:10px"><img id="pv" '+(it.image_url?'src="'+esc(src(it.image_url))+'"':'style="display:none"')+' alt=""></div>'+
+  d.innerHTML='<h3 style="margin:0">'+(n?'Sản phẩm mới':esc(it.name))+'</h3><div class="im" style="margin-top:10px"><img id="pv" '+(pic(it)?'src="'+esc(pic(it))+'"':'style="display:none"')+' alt=""></div>'+
   '<label>'+(n?'Chọn ảnh (PNG nền trong suốt là đẹp nhất)':'Đổi ảnh (để trống nếu giữ ảnh cũ)')+'<input id="fl" type="file" accept="image/png,image/jpeg,image/webp"></label>'+
   '<label>Tên<input id="nm" value="'+esc(it.name)+'"></label>'+(cord?'':
   '<label>Nhóm<select id="ct">'+Object.keys(CATS).filter(k=>k!=='cord').map(k=>'<option value="'+k+'"'+(k===it.category?' selected':'')+'>'+CATS[k]+'</option>').join('')+'</select></label>'+
