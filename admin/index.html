@@ -21,7 +21,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const CATS={stone:'Hạt đá',charm:'Charm',spacer:'Hạt ngăn cách',accessory:'Phụ kiện',cord:'Dây vòng tay'};
 const pic=r=>/^https?:/.test(r.image_url||'')?r.image_url:(r.style==='cable'?'/cable-reference.png':null);
 let sb,tab='stone',rows=[],cords=[];
-function say(m){const t=$('#t');t.textContent=m;t.style.display='block';clearTimeout(say.k);say.k=setTimeout(()=>t.style.display='none',4500)}
+function say(m){const t=$('#t');t.textContent=m;t.style.display='block';clearTimeout(say.k);say.k=setTimeout(()=>t.style.display='none',20000);t.onclick=()=>t.style.display='none'}
 async function prep(f){
   if(!/^image\/(png|jpe?g|webp)$/.test(f.type))throw new Error('Chỉ nhận ảnh PNG, JPG, JPEG hoặc WEBP.');
   if(f.size>10e6)throw new Error('Ảnh quá lớn (tối đa 10 MB).');
@@ -43,7 +43,7 @@ function why(e){const m=String((e&&e.message)||e||'');
   if(/fetch|network|load failed/i.test(m))return 'Không kết nối được Supabase. Kiểm tra SUPABASE_URL trên Vercel (dạng https://xxxx.supabase.co) rồi Redeploy, và kiểm tra project Supabase chưa bị tạm dừng. Chi tiết: '+m;
   return 'Lỗi: '+m}
 function login(msg){
-  $('#app').innerHTML='<form class="box" id="lf"><h1>ATRA GEMS</h1><p style="color:var(--ink2);margin:0">Khu vực quản trị · Phiên bản 4</p><label>Email<input id="em" name="email" type="email" autocomplete="username" required></label><label>Mật khẩu<input id="pw" name="password" type="password" autocomplete="current-password" required></label><div style="color:var(--danger)">'+esc(msg||'')+'</div><button class="btn p" id="go" type="submit">Đăng nhập</button></form>';
+  $('#app').innerHTML='<form class="box" id="lf"><h1>ATRA GEMS</h1><p style="color:var(--ink2);margin:0">Khu vực quản trị · Phiên bản 5</p><label>Email<input id="em" name="email" type="email" autocomplete="username" required></label><label>Mật khẩu<input id="pw" name="password" type="password" autocomplete="current-password" required></label><div style="color:var(--danger)">'+esc(msg||'')+'</div><button class="btn p" id="go" type="submit">Đăng nhập</button></form>';
   $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#go').disabled=true;const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)return login(why(error));start()});
 }
 async function start(){
@@ -62,12 +62,22 @@ async function load(){
 }
 function draw(){
   const list=tab==='cord'?cords:rows.filter(r=>r.category===tab);
-  $('#app').innerHTML='<div class="top"><h1>ATRA GEMS</h1><span>'+(tab!=='cord'?'<button class="btn p" id="new">+ Tải sản phẩm mới</button> ':'')+'<button class="btn" id="out">Đăng xuất</button></span></div><div class="tabs">'+Object.keys(CATS).map(k=>'<button class="btn" data-t="'+k+'" aria-pressed="'+(k===tab)+'">'+CATS[k]+'</button>').join('')+'</div>'+
+  $('#app').innerHTML='<div class="top"><h1>ATRA GEMS</h1><span>'+(tab!=='cord'?'<button class="btn p" id="new">+ Tải sản phẩm mới</button> ':'')+'<button class="btn" id="chk">Kiểm tra hệ thống</button> <button class="btn" id="out">Đăng xuất</button></span></div><div class="tabs">'+Object.keys(CATS).map(k=>'<button class="btn" data-t="'+k+'" aria-pressed="'+(k===tab)+'">'+CATS[k]+'</button>').join('')+'</div>'+
   (list.length?'<div class="grid">'+list.map(r=>'<div class="c'+(r.is_visible?'':' off')+'" data-id="'+esc(r.id)+'"><div class="im">'+(pic(r)?'<img src="'+esc(pic(r))+'" alt="">':'<div class="ph" style="background:'+esc(r.color||'#ddd')+'"></div>')+'</div><b>'+esc(r.name)+'</b><small>'+(r.size_mm?r.size_mm+' mm · ':'')+(pic(r)?'':'chưa có ảnh · ')+(r.is_visible?'đang hiện':'đang ẩn')+'</small>'+(tab!=='cord'?'<button class="btn" data-v="'+esc(r.id)+'">'+(r.is_visible?'Ẩn':'Hiện')+'</button>':'')+'</div>').join('')+'</div>':'<div class="empty">Chưa có sản phẩm trong nhóm này.</div>');
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
-  $('#out').onclick=async()=>{await sb.auth.signOut();login()};if($('#new'))$('#new').onclick=()=>form(null);
+  $('#chk').onclick=check;$('#out').onclick=async()=>{await sb.auth.signOut();login()};if($('#new'))$('#new').onclick=()=>form(null);
   document.querySelectorAll('[data-id]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-v]'))return;form(list.find(r=>String(r.id)===el.dataset.id))});
   document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{const r=rows.find(x=>x.id===b.dataset.v);const{error}=await sb.from('products').update({is_visible:!r.is_visible,updated_at:new Date().toISOString()}).eq('id',r.id);error?say('Lỗi: '+error.message):load()});
+}
+async function check(){
+  const out=[],t=async(n,f)=>{try{const r=await f();out.push((r&&r.error?'❌ ':'✅ ')+n+(r&&r.error?': '+esc(r.error.message):''))}catch(e){out.push('❌ '+n+': '+esc(e.message||e))}};
+  await t('Quyền admin (email có trong bảng admins)',()=>sb.rpc('is_admin').then(r=>r.error?r:(r.data?{}:{error:{message:'email chưa có trong bảng admins'}})));
+  await t('Bảng products',()=>sb.from('products').select('id',{count:'exact',head:true}));
+  await t('Bảng cords',()=>sb.from('cords').select('id',{count:'exact',head:true}));
+  await t('Kho ảnh "atra"',()=>sb.storage.from(B).list('',{limit:1}));
+  await t('Tải thử ảnh lên kho',async()=>{const png=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='),c=>c.charCodeAt(0));
+    const p='test/check-'+Date.now()+'.png',r=await sb.storage.from(B).upload(p,new Blob([png],{type:'image/png'}));if(r.error)return r;await sb.storage.from(B).remove([p]);return{}});
+  const d=$('#dlg');d.innerHTML='<h3 style="margin:0">Kết quả kiểm tra</h3><p style="line-height:1.8">'+out.join('<br>')+'</p><div class="row"><button class="btn p" id="cx">Đóng</button></div>';d.showModal();$('#cx').onclick=()=>d.close();
 }
 function form(it){
   const cord=tab==='cord',d=$('#dlg'),n=!it;it=it||{category:tab,is_visible:true};
